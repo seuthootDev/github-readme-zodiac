@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { parseCacheSeconds } from "./card.js";
+import { parseCacheSeconds } from "./respond.js";
 
 describe("parseCacheSeconds", () => {
   it("returns 14400 when missing or non-numeric", () => {
