@@ -45,6 +45,7 @@ That's it — no fork, no token, no setup. Your sign comes from `birthdate` (or 
 | `name` | Override display name |
 | `role` | Override role |
 | `width` | Display width in px (`240`–`900`, default **`360`**) |
+| `cache_seconds` | Cache TTL in seconds (`14400`–`86400`, default **`14400`**) |
 
 ```md
 [![Developer Zodiac](https://github-readme-zodiac.vercel.app/api/card?username=seuthootDev)](https://github.com/seuthootDev/github-readme-zodiac)
