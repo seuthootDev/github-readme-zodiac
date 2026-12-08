@@ -1,6 +1,6 @@
 import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import handler from "./profile.js";
+import handler from "../api/profile.js";
 
 const originalFetch = globalThis.fetch;
 const originalConsoleError = console.error;
