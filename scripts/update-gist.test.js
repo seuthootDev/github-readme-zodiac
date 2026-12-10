@@ -65,4 +65,18 @@ describe("update-gist action inputs", () => {
     assert.ok(result.stdout.includes("FETCH_CALLED"));
     assert.ok(!result.stderr.includes(unknownSign));
   });
+
+  it("treats empty Action inputs (unset optional inputs) as not given", () => {
+    // Actions passes INPUT_<NAME>="" for optional inputs the workflow leaves out.
+    const result = runGist({ INPUT_SIGN: "", INPUT_BIRTHDATE: "  " });
+    assert.ok(result.stdout.includes("FETCH_CALLED"));
+    assert.equal(result.stderr.includes("Unknown sign"), false);
+    assert.equal(result.stderr.includes("birthdate must be"), false);
+  });
+
+  it("accepts a real birthdate and continues to fetch", () => {
+    const result = runGist({ INPUT_BIRTHDATE: "1996-02-29" });
+    assert.ok(result.stdout.includes("FETCH_CALLED"));
+    assert.equal(result.stderr.includes("birthdate must be"), false);
+  });
 });
