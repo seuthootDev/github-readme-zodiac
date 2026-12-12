@@ -51,6 +51,16 @@ export function textWidth(str, fontSize, factor = 0.6) {
   return String(str).length * fontSize * factor;
 }
 
+/** Longest prefix of `text` plus "…" whose estimated width fits `maxWidth`. */
+export function fitText(text, fontSize, maxWidth, factor = 0.6) {
+  const str = String(text);
+  if (textWidth(str, fontSize, factor) <= maxWidth) return str;
+  const chars = Array.from(str);
+  let n = chars.length;
+  while (n > 0 && textWidth(`${chars.slice(0, n).join("").trimEnd()}…`, fontSize, factor) > maxWidth) n--;
+  return n > 0 ? `${chars.slice(0, n).join("").trimEnd()}…` : "…";
+}
+
 /** Soft 4-point sparkle centered at (x, y). */
 export function sparklePath(x, y, r) {
   const p = (n) => n.toFixed(1);
@@ -288,6 +298,9 @@ function renderStatBars(displayStats, colors) {
     .join("");
 }
 
+/** Name line starts at x=30; keep it clear of the character halo at cx=470. */
+const NAME_BUDGET = 350;
+
 function secondaryDisplayName(profile) {
   const login = String(profile.username || "").trim();
   const name = String(profile.name || "").trim();
@@ -313,9 +326,16 @@ export function renderZodiacCard({ profile, zodiac, stats, forecast, activity, m
         ? "mapped by birthdate"
         : "mapped by star-seed";
   const nameLabel = realName ? `${login} (${realName})` : login;
-  const nameLine = realName
-    ? `${escapeXml(login)}<tspan fill="${colors.muted}" font-size="13" font-weight="700">  ${escapeXml(realName)}</tspan>`
-    : escapeXml(login);
+  const shownLogin = fitText(login, 20, NAME_BUDGET);
+  const nameGap = textWidth("  ", 13);
+  const nameLeft = NAME_BUDGET - textWidth(shownLogin, 20) - nameGap;
+  const shownName =
+    realName && shownLogin === login && nameLeft >= textWidth("abcd…", 13)
+      ? fitText(realName, 13, nameLeft)
+      : "";
+  const nameLine = shownName
+    ? `${escapeXml(shownLogin)}<tspan fill="${colors.muted}" font-size="13" font-weight="700">  ${escapeXml(shownName)}</tspan>`
+    : escapeXml(shownLogin);
 
   const displayWidth = clamp(
     Number(meta.width) || DEFAULT_DISPLAY_WIDTH,

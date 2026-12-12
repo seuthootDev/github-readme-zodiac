@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import signs from "../data/zodiac.js";
-import { renderZodiacCard } from "./card.js";
+import { renderZodiacCard, textWidth } from "./card.js";
 
 describe("renderZodiacCard stats", () => {
   it("sizes bars relative to the highest of the three shown stats", () => {
@@ -112,5 +112,55 @@ describe("Mercury retrograde orbit", () => {
   it("no orbit otherwise", () => {
     const svg = renderZodiacCard({ ...input, meta: {} });
     assert.doesNotMatch(svg, /rx-orbit/);
+  });
+});
+
+describe("renderZodiacCard name line", () => {
+  const render = (profile) =>
+    renderZodiacCard({
+      profile: { languages: [], ...profile },
+      zodiac: signs[0],
+      stats: { builder: 1, explorer: 1, debugger: 1 },
+    });
+  const visibleName = (svg) => {
+    const m = svg.match(/<text class="body" x="30" y="114"[^>]*font-size="20"[^>]*>([\s\S]*?)<\/text>/);
+    const login = m[1].replace(/<tspan[^>]*>[\s\S]*?<\/tspan>/, "").trim();
+    const sub = m[1].match(/<tspan[^>]*>([\s\S]*?)<\/tspan>/);
+    return { login, sub: sub ? sub[1].trim() : "" };
+  };
+  const width = ({ login, sub }) =>
+    textWidth(login, 20) + (sub ? textWidth("  ", 13) + textWidth(sub, 13) : 0);
+
+  it("leaves a short login and name untouched", () => {
+    const { login, sub } = visibleName(render({ username: "seuthootDev", name: "Jung Seunghoon" }));
+    assert.equal(login, "seuthootDev");
+    assert.equal(sub, "Jung Seunghoon");
+  });
+
+  it("truncates a 39-character login and drops the display name", () => {
+    const username = "a".repeat(39);
+    const svg = render({ username, name: "Some Name" });
+    const shown = visibleName(svg);
+    assert.match(shown.login, /…$/);
+    assert.equal(shown.sub, "");
+    assert.ok(width(shown) <= 350);
+    assert.ok(svg.includes(`${username} (Some Name)`));
+  });
+
+  it("shortens a long display name next to a normal login", () => {
+    const svg = render({ username: "alexander-konstantinopoulos", name: "Alexander Konstantinopoulos" });
+    const shown = visibleName(svg);
+    assert.equal(shown.login, "alexander-konstantinopoulos");
+    assert.ok(width(shown) <= 350);
+    assert.ok(shown.sub === "" || shown.sub.endsWith("…"));
+    assert.ok(svg.includes("<title>alexander-konstantinopoulos (Alexander Konstantinopoulos)"));
+  });
+
+  it("shortens a long display name with a short login", () => {
+    const shown = visibleName(
+      render({ username: "seuthootDev", name: "Maximilian Alexander von Hohenzollern" }),
+    );
+    assert.match(shown.sub, /^Maximilian.*…$/);
+    assert.ok(width(shown) <= 350);
   });
 });
