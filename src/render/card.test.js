@@ -132,9 +132,12 @@ describe("renderZodiacCard name line", () => {
     textWidth(login, 20) + (sub ? textWidth("  ", 13) + textWidth(sub, 13) : 0);
 
   it("leaves a short login and name untouched", () => {
-    const { login, sub } = visibleName(render({ username: "seuthootDev", name: "Jung Seunghoon" }));
-    assert.equal(login, "seuthootDev");
-    assert.equal(sub, "Jung Seunghoon");
+    const svg = render({ username: "seuthootDev", name: "Jung Seunghoon" });
+    assert.match(
+      svg,
+      /\n\s+seuthootDev<tspan fill="#[0-9a-f]{6}" font-size="13" font-weight="700">  Jung Seunghoon<\/tspan>\n/,
+    );
+    assert.doesNotMatch(svg, /…/);
   });
 
   it("truncates a 39-character login and drops the display name", () => {
@@ -152,7 +155,8 @@ describe("renderZodiacCard name line", () => {
     const shown = visibleName(svg);
     assert.equal(shown.login, "alexander-konstantinopoulos");
     assert.ok(width(shown) <= 350);
-    assert.ok(shown.sub === "" || shown.sub.endsWith("…"));
+    // 27 login characters leave about 10px, too little for a readable name.
+    assert.equal(shown.sub, "");
     assert.ok(svg.includes("<title>alexander-konstantinopoulos (Alexander Konstantinopoulos)"));
   });
 
@@ -160,7 +164,8 @@ describe("renderZodiacCard name line", () => {
     const shown = visibleName(
       render({ username: "seuthootDev", name: "Maximilian Alexander von Hohenzollern" }),
     );
-    assert.match(shown.sub, /^Maximilian.*…$/);
+    assert.equal(shown.login, "seuthootDev");
+    assert.equal(shown.sub, "Maximilian Alexander von…");
     assert.ok(width(shown) <= 350);
   });
 });
