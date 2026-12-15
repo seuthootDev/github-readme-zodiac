@@ -45,12 +45,14 @@ export function friendlyErrorMessage(err) {
 
 /**
  * Clean a pasted username: trims and strips a leading "@", a
- * "http(s)://(www.)github.com/" prefix, a trailing "/" and ".svg".
+ * "(http(s)://)(www.)github.com/" prefix, a "?query" or "#hash", a trailing
+ * "/" and ".svg".
  */
 export function normalizeUsername(raw) {
   return String(raw ?? "")
     .trim()
-    .replace(/^https?:\/\/(www\.)?github\.com\//i, "")
+    .replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "")
+    .split(/[?#]/, 1)[0]
     .replace(/^@/, "")
     .replace(/\/+$/, "")
     .replace(/\.svg$/i, "");
