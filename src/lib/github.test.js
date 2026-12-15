@@ -18,6 +18,17 @@ describe("normalizeUsername", () => {
     assert.equal(normalizeUsername("http://www.github.com/octocat/"), "octocat");
   });
 
+  it("strips a profile link without a scheme", () => {
+    assert.equal(normalizeUsername("github.com/octocat"), "octocat");
+    assert.equal(normalizeUsername("www.github.com/octocat"), "octocat");
+  });
+
+  it("drops a query or hash from a profile URL", () => {
+    assert.equal(normalizeUsername("https://github.com/octocat?tab=repositories"), "octocat");
+    assert.equal(normalizeUsername("github.com/octocat/?tab=stars"), "octocat");
+    assert.equal(normalizeUsername("https://github.com/octocat#readme"), "octocat");
+  });
+
   it("strips a trailing .svg", () => {
     assert.equal(normalizeUsername("octocat.svg"), "octocat");
   });
